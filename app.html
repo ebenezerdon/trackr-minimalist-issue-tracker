@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trackr Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss" data-teda="tailwind-apply">
+        @theme {
+            --font-sans: 'Inter', -apple-system, system-ui, sans-serif;
+        }
+    </style>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body class="bg-[#fbfbfa] text-gray-900 h-screen flex flex-col overflow-hidden selection:bg-gray-200">
+
+    <!-- Top App Navigation -->
+    <header class="flex-shrink-0 h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 z-20">
+        <div class="flex items-center gap-6">
+            <a href="index.html" class="flex items-center gap-2 hover:opacity-70 transition-opacity">
+                <div class="w-6 h-6 bg-black rounded-sm flex items-center justify-center shadow-sm">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+                </div>
+                <span class="font-bold text-[15px] tracking-tight">Trackr</span>
+            </a>
+            
+            <div class="h-4 w-px bg-gray-300 hidden md:block"></div>
+            
+            <div class="hidden md:flex items-center gap-1" role="tablist" aria-label="Board views">
+                <button type="button" class="board-view-toggle px-3 py-1.5 text-sm font-medium bg-gray-100 text-gray-900 rounded-md" data-view="active" aria-pressed="true">Active Sprint</button>
+                <button type="button" class="board-view-toggle px-3 py-1.5 text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors" data-view="backlog" aria-pressed="false">Backlog</button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button id="btn-reset-data" class="hidden sm:flex p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors" title="Reset Demo Data">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </button>
+            <button id="btn-new-issue" class="bg-black text-white px-3 py-1.5 rounded-md text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                New Issue
+            </button>
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-gray-200 to-gray-400 border border-gray-200 cursor-pointer ml-2"></div>
+        </div>
+    </header>
+
+    <!-- Main Board Area -->
+    <main class="flex-1 overflow-hidden relative">
+        <!-- Horizontal Scroll Container -->
+        <div id="board-container" class="board-scroll-container h-full overflow-x-auto overflow-y-auto flex items-start gap-4 p-6">
+            <!-- Swimlanes injected here by JS -->
+        </div>
+    </main>
+
+    <!-- Modals Overlay Container -->
+
+    <!-- Task Modal -->
+    <div id="modal-task" class="modal-container hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-backdrop-bg absolute inset-0 bg-gray-900/20 backdrop-blur-sm"></div>
+        <div class="modal-content relative bg-white rounded-2xl shadow-float w-full max-w-lg overflow-hidden border border-gray-200">
+            <div class="flex justify-between items-center p-5 border-b border-gray-100">
+                <h2 id="modal-title-text" class="text-lg font-semibold text-gray-900">New Issue</h2>
+                <button type="button" class="btn-close-modal text-gray-400 hover:text-gray-600 p-1 rounded-md hover:bg-gray-100 transition-colors">
+                    <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="form-task" class="p-5">
+                <div class="space-y-4">
+                    <div>
+                        <input type="text" id="task-title" placeholder="Issue title" class="w-full text-lg font-medium border-0 focus:ring-0 px-0 py-2 text-gray-900 placeholder-gray-400 bg-transparent" autocomplete="off" required>
+                    </div>
+                    <div>
+                        <textarea id="task-description" placeholder="Add description..." rows="4" class="w-full text-sm border-0 focus:ring-0 px-0 py-2 text-gray-600 placeholder-gray-400 bg-transparent resize-none"></textarea>
+                    </div>
+                    <div class="pt-2 border-t border-gray-100 flex items-center gap-4">
+                        <div class="flex-1">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
+                            <select id="task-status" class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-black focus:border-black block p-2">
+                                <!-- Options injected by JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between items-center">
+                    <button type="button" id="btn-delete-task" class="text-sm text-red-600 hover:text-red-700 font-medium px-2 py-1 rounded hover:bg-red-50 hidden">Delete</button>
+                    <div class="flex gap-3 ml-auto">
+                        <button type="button" class="btn-close-modal px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-lg transition-colors shadow-sm">Save Issue</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Lane Modal -->
+    <div id="modal-lane" class="modal-container hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="modal-backdrop-bg absolute inset-0 bg-gray-900/20 backdrop-blur-sm"></div>
+        <div class="modal-content relative bg-white rounded-2xl shadow-float w-full max-w-sm overflow-hidden border border-gray-200">
+            <div class="flex justify-between items-center p-5 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-900">Create Status Column</h2>
+                <button type="button" class="btn-close-modal text-gray-400 hover:text-gray-600 p-1 rounded-md hover:bg-gray-100 transition-colors">
+                    <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="form-lane" class="p-5">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status Name</label>
+                        <input type="text" id="lane-title" placeholder="e.g., In Review" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-black focus:border-black block p-2.5" autocomplete="off" required>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" class="btn-close-modal px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-black hover:bg-gray-800 rounded-lg transition-colors shadow-sm">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts loading order -->
+    <script src="scripts/helpers.js"></script>
+    <script src="scripts/ui.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>
